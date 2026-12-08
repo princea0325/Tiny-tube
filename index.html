@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- These make it open like a real app (no browser bars) when added to the Home Screen -->
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tiny Tube">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <title>Tiny Tube</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-/* ---------- 1. LOOK & FEEL ----------
-   Colours live in variables so you can change the whole theme in one place. */
+/* ---------- 1. LOOK & FEEL ---------- */
 :root{--sky:#fff6e9;--ink:#2b2340;--cook:#ff8a5b;--code:#5b8cff;--feel:#ffc93c;--learn:#3ccf91;--soft:#00000014}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 body{margin:0;min-height:100dvh;background:var(--sky);color:var(--ink);
@@ -16,7 +21,7 @@ body{margin:0;min-height:100dvh;background:var(--sky);color:var(--ink);
 button{font:inherit;border:0;cursor:pointer}
 .hidden{display:none!important}
 
-/* ---------- 2. KID HOME: big category bubbles ---------- */
+/* ---------- 2. KID HOME ---------- */
 header{display:flex;align-items:center;justify-content:space-between;padding:16px 4px}
 h1{margin:0;font-size:34px;font-weight:800}
 #lock{width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:20px;position:relative;overflow:hidden}
@@ -27,7 +32,7 @@ h1{margin:0;font-size:34px;font-weight:800}
 .cat:active{transform:scale(.94)}
 .cat span{font-size:24px;font-weight:800;margin-top:-6px}
 
-/* ---------- 3. VIDEO GRID: picture-only cards ---------- */
+/* ---------- 3. VIDEO GRID ---------- */
 .bar{display:flex;gap:12px;align-items:center;margin:16px 0}
 .big{width:72px;height:72px;border-radius:50%;background:#fff;font-size:36px;box-shadow:0 6px 0 var(--soft)}
 .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding-bottom:40px}
@@ -36,103 +41,124 @@ h1{margin:0;font-size:34px;font-weight:800}
 .vid p{margin:8px 12px 12px;font-size:18px;text-align:left;line-height:1.2}
 .empty{font-size:22px;text-align:center;opacity:.6;padding:40px}
 
-/* ---------- 4. PLAYER: YouTube video under a see-through "shield" ---------- */
+/* ---------- 4. PLAYER ----------
+   The whole #player box (video + shield + our buttons) is what goes full screen,
+   so the shield keeps protecting the video in full-screen mode too. */
 #player{position:fixed;inset:0;background:#000;z-index:10}
 #yt,#yt iframe{position:absolute;inset:0;width:100%;height:100%}
-#shield{position:absolute;inset:0;z-index:2}             /* blocks taps on YouTube links */
+#shield{position:absolute;inset:0;z-index:2}
 #ctrls{position:absolute;z-index:3;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));
-  display:flex;justify-content:center;gap:28px}
+  display:flex;justify-content:center;gap:28px;transition:opacity .4s}
+#ctrls.faded{opacity:0;pointer-events:none}   /* buttons fade away while the video plays */
 #ctrls .big{width:88px;height:88px;font-size:44px;opacity:.9}
 
-/* ---------- 5. "ALL DONE" screen and GROWN-UP panel ---------- */
+/* ---------- 5. ALL DONE + GROWN-UP PANEL ---------- */
 #done{position:fixed;inset:0;z-index:20;background:var(--feel);display:flex;flex-direction:column;
   align-items:center;justify-content:center;font-size:90px;text-align:center}
 #done p{font-size:36px;margin:0 20px}
-#parent{position:fixed;inset:0;z-index:30;background:#fff;overflow:auto;padding:20px 16px 60px;user-select:text}
-#parent h2{margin:0 0 8px;font-size:28px}
-#parent label{display:block;font-size:16px;margin-top:12px}
-#parent input,#parent select,#parent textarea{width:100%;font:16px system-ui;padding:12px;border:2px solid #ddd;border-radius:12px;margin-top:4px}
-.pbtn{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;margin-top:12px;font-size:17px}
-.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0;font:15px system-ui}
-.row img{width:96px;border-radius:8px}.row div{flex:1}
-.row button{background:#ffe1d6;border-radius:10px;padding:8px 12px}
-#msg{font:15px system-ui;color:#c0392b;min-height:1.2em}
+#parent{position:fixed;inset:0;z-index:30;background:#fff;overflow:auto;padding:20px 16px 60px;user-select:text;font:15px/1.4 system-ui}
+#parent h2{margin:28px 0 6px;font:800 26px "Baloo 2",system-ui}
+#parent h2:first-child{margin-top:0}
+#parent label{display:block;margin-top:12px}
+#parent input:not([type=checkbox]),#parent select,#parent textarea{width:100%;font:16px system-ui;padding:12px;border:2px solid #ddd;border-radius:12px;margin-top:4px}
+.pbtn{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;margin-top:12px;font-size:17px;font-family:system-ui}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{background:#f1eefc;border-radius:999px;padding:8px 14px;font:15px system-ui}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
+.row img{width:110px;border-radius:8px;flex:none}.row div{flex:1;min-width:0}
+.row small{color:#777}
+.row button,.row a{background:#ffe1d6;border-radius:10px;padding:8px 12px;font:14px system-ui;color:inherit;text-decoration:none;flex:none}
+.row .add{background:#d6f5e7}
+.msg{color:#c0392b;min-height:1.2em;margin-top:6px}
+details{margin-top:10px;background:#f7f7f7;border-radius:12px;padding:10px 12px}
 </style>
 </head>
 <body>
 
-<!-- KID HOME -->
 <section id="home">
   <header>
     <h1>Tiny Tube</h1>
-    <!-- Grown-up button: must be HELD for 3 seconds, which toddlers rarely do -->
     <button id="lock" aria-label="Grown-ups: hold for 3 seconds"><div class="fill"></div>🔒</button>
   </header>
   <div class="cats" id="cats"></div>
 </section>
 
-<!-- VIDEO LIST FOR ONE CATEGORY -->
 <section id="list" class="hidden">
   <div class="bar"><button class="big" id="backHome" aria-label="Home">🏠</button><h1 id="catTitle"></h1></div>
   <div class="vids" id="vids"></div>
 </section>
 
-<!-- PLAYER -->
 <div id="player" class="hidden">
   <div id="yt"></div>
   <div id="shield"></div>
   <div id="ctrls">
     <button class="big" id="closeVid" aria-label="Back">🏠</button>
     <button class="big" id="playPause" aria-label="Play or pause">▶️</button>
+    <button class="big" id="fullBtn" aria-label="Full screen">⛶</button>
   </div>
 </div>
 
-<!-- TIME'S UP -->
 <div id="done" class="hidden">🌈<p>All done for now!<br>Let's go play!</p></div>
 
-<!-- GROWN-UP PANEL -->
 <div id="parent" class="hidden">
   <h2>Grown-up corner</h2>
-  <p style="font:15px system-ui;margin:0">Only videos you add here can ever be played.</p>
+  <p style="margin:0">Only videos you add here can ever be played.</p>
 
+  <!-- NEW: suggestions -->
+  <h2>Find videos</h2>
+  <p style="margin:0">Search YouTube (strict safe search) and tap <b>Add</b> on the ones you like. Tap <b>Watch</b> to check a video first.</p>
+  <label>Search for<input id="q" placeholder="e.g. Ms Lola feelings song"></label>
+  <div class="chips" id="chips"></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mine"> Only from channels I've already added from</label>
+  <label>Put added videos in<select id="sugCat"></select></label>
+  <button class="pbtn" id="searchBtn">Search</button>
+  <div class="msg" id="sugMsg"></div>
+  <div id="results"></div>
+  <details id="keyBox">
+    <summary>YouTube search key (one-time setup)</summary>
+    <label>Paste your API key<input id="apiKey" autocomplete="off" placeholder="AIza..."></label>
+    <p>Saved only on this phone, never in the app's code on GitHub.</p>
+  </details>
+
+  <h2>Add by link</h2>
   <label>YouTube link<input id="url" placeholder="https://youtube.com/watch?v=..."></label>
   <label>Name (optional)<input id="name" placeholder="e.g. Ms. Lola – making pancakes"></label>
   <label>Category<select id="cat"></select></label>
   <button class="pbtn" id="add">Add video</button>
-  <div id="msg"></div>
+  <div class="msg" id="msg"></div>
 
   <label>Screen-time limit per session (minutes, 0 = none)<input id="limit" type="number" min="0" inputmode="numeric"></label>
 
-  <h2 style="margin-top:24px">Videos</h2>
+  <h2>My videos</h2>
   <div id="plist"></div>
 
-  <h2 style="margin-top:24px">Backup</h2>
-  <p style="font:14px system-ui">Copy this text somewhere safe, or paste a backup in and press Restore.</p>
+  <h2>Backup</h2>
+  <p>Copy this text somewhere safe, or paste a backup in and press Restore.</p>
   <textarea id="backup" rows="4"></textarea>
   <button class="pbtn" id="restore">Restore</button>
   <button class="pbtn" id="unlockDone" style="background:var(--learn);display:block;margin-top:28px">Done – back to kid mode</button>
 </div>
 
-<!-- YouTube's official player library: lets us control play/pause and know when a video ends -->
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 {
 // ---------- A. DATA ----------
 const CATS = [
-  {id:"learn", name:"Learn",    icon:"🎵", color:"var(--learn)"},
-  {id:"cook",  name:"Cooking",  icon:"🥞", color:"var(--cook)"},
-  {id:"code",  name:"Coding",   icon:"🤖", color:"var(--code)"},
-  {id:"feel",  name:"Feelings", icon:"💛", color:"var(--feel)"}
+  {id:"learn", name:"Learn",    icon:"🎵", color:"var(--learn)", q:["Ms Lola toddler learning","Ms Ash toddler learning","first words songs for toddlers"]},
+  {id:"cook",  name:"Cooking",  icon:"🥞", color:"var(--cook)",  q:["cooking with toddlers","kids cooking show preschool"]},
+  {id:"code",  name:"Coding",   icon:"🤖", color:"var(--code)",  q:["coding for preschoolers","patterns and sequencing for toddlers"]},
+  {id:"feel",  name:"Feelings", icon:"💛", color:"var(--feel)",  q:["feelings song for toddlers","calm down song for kids"]}
 ];
-const KEY = "tinytube-v1";            // name of the save slot in the browser
-let state = {videos:[], limit:20};
+const KEY = "tinytube-v1";
+let state = {videos:[], limit:20, apiKey:""};
 try { state = {...state, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const thumb = id => `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+// YouTube search sends back titles with codes like &#39; — this turns them back into normal text
+const decode = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
 
-// Pull the 11-character video ID out of any kind of YouTube link
 function videoId(url){
   const m = url.trim().match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
   return m ? m[1] : (/^[\w-]{11}$/.test(url.trim()) ? url.trim() : null);
@@ -140,7 +166,6 @@ function videoId(url){
 
 // ---------- B. SCREENS ----------
 function show(id){ for (const s of ["home","list"]) $(s).classList.toggle("hidden", s !== id); }
-
 $("cats").innerHTML = CATS.map(c =>
   `<button class="cat" data-cat="${c.id}" style="background:${c.color}">${c.icon}<span>${c.name}</span></button>`).join("");
 
@@ -160,13 +185,15 @@ $("backHome").onclick = () => show("home");
 $("vids").onclick = e => { const b = e.target.closest(".vid"); if (b) play(b.dataset.id); };
 
 // ---------- C. PLAYER ----------
-let yt = null, ytReady = false, sessionStart = null;
+let yt = null, ytReady = false, sessionStart = null, fadeTimer = null;
 window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 
 function play(id){
   if (timeUp()) return;
-  sessionStart ??= Date.now();          // screen-time clock starts at the first video
+  sessionStart ??= Date.now();
   $("player").classList.remove("hidden");
+  goFull();                              // start in full screen where the phone allows it
+  showCtrls();
   if (!ytReady) return;
   if (yt) { yt.loadVideoById(id); return; }
   yt = new YT.Player("yt", {
@@ -174,34 +201,66 @@ function play(id){
     playerVars: { autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, fs:0, disablekb:1, iv_load_policy:3 },
     events: {
       onStateChange: e => {
-        $("playPause").textContent = e.data === YT.PlayerState.PLAYING ? "⏸️" : "▶️";
-        if (e.data === YT.PlayerState.ENDED) closePlayer();   // never show YouTube's "up next" wall
+        const playing = e.data === YT.PlayerState.PLAYING;
+        $("playPause").textContent = playing ? "⏸️" : "▶️";
+        showCtrls();                     // buttons reappear, then fade if it keeps playing
+        if (e.data === YT.PlayerState.ENDED) closePlayer();
       }
     }
   });
 }
 function closePlayer(){
   try { yt && yt.stopVideo(); } catch(e) {}
+  exitFull();
   $("player").classList.add("hidden");
   timeUp();
 }
-$("closeVid").onclick = closePlayer;
-const toggle = () => { if (!yt) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); };
-$("playPause").onclick = toggle;
-$("shield").onclick = toggle;            // tapping the video just pauses/plays
 
-// Screen-time limit: checked every 10 seconds
+// Controls fade after 3 seconds of playing; any tap brings them back
+function showCtrls(){
+  $("ctrls").classList.remove("faded");
+  clearTimeout(fadeTimer);
+  fadeTimer = setTimeout(() => {
+    if (yt && yt.getPlayerState && yt.getPlayerState() === YT.PlayerState.PLAYING) $("ctrls").classList.add("faded");
+  }, 3000);
+}
+const toggle = () => { if (!yt) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); };
+$("closeVid").onclick = closePlayer;
+$("playPause").onclick = () => { toggle(); showCtrls(); };
+$("shield").onclick = () => {           // first tap shows the buttons, a tap while they show pauses/plays
+  if ($("ctrls").classList.contains("faded")) showCtrls(); else { toggle(); showCtrls(); }
+};
+
+// ---------- D. FULL SCREEN ----------
+// Browsers name this differently: "requestFullscreen" (most) vs "webkitRequestFullscreen" (older Safari)
+const box = $("player");
+const canFull = !!(box.requestFullscreen || box.webkitRequestFullscreen);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (!canFull) $("fullBtn").classList.add("hidden");   // iPhone: use the Home Screen app + turn sideways instead
+function goFull(){
+  if (!canFull || isFull()) return;
+  const p = (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+  if (p && p.then) p.then(() => { try { screen.orientation.lock("landscape").catch(()=>{}); } catch(e) {} }).catch(()=>{});
+}
+function exitFull(){
+  if (!isFull()) return;
+  try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch(e) {}
+}
+$("fullBtn").onclick = () => { isFull() ? exitFull() : goFull(); showCtrls(); };
+
+// ---------- E. SCREEN TIME ----------
 function timeUp(){
   if (!state.limit || !sessionStart) return false;
   if (Date.now() - sessionStart < state.limit * 60000) return false;
   try { yt && yt.pauseVideo(); } catch(e) {}
+  exitFull();
   $("player").classList.add("hidden");
   $("done").classList.remove("hidden");
   return true;
 }
 setInterval(timeUp, 10000);
 
-// ---------- D. GROWN-UP GATE (press and hold 3 s) ----------
+// ---------- F. GROWN-UP GATE ----------
 let holdTimer = null;
 const fill = document.querySelector("#lock .fill");
 function startHold(e){
@@ -212,48 +271,107 @@ function startHold(e){
 function endHold(){ clearTimeout(holdTimer); fill.style.transition = "none"; fill.style.height = "0"; }
 $("lock").addEventListener("pointerdown", startHold);
 for (const ev of ["pointerup","pointerleave","pointercancel"]) $("lock").addEventListener(ev, endHold);
-$("done").addEventListener("pointerdown", startHold);   // grown-up can also hold on the "All done" screen
+$("done").addEventListener("pointerdown", startHold);
 $("done").addEventListener("pointerup", endHold);
 
-// ---------- E. GROWN-UP PANEL ----------
-$("cat").innerHTML = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+// ---------- G. GROWN-UP PANEL ----------
+const catOptions = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+$("cat").innerHTML = catOptions; $("sugCat").innerHTML = catOptions;
 function openParent(){
   endHold();
   $("parent").classList.remove("hidden");
   $("limit").value = state.limit;
-  renderParent();
+  $("apiKey").value = state.apiKey;
+  $("keyBox").open = !state.apiKey;
+  renderChips(); renderParent();
+}
+function addVideo(v){
+  if (state.videos.some(x => x.id === v.id)) return false;
+  state.videos.push(v); save(); renderParent(); return true;
 }
 function renderParent(){
   $("plist").innerHTML = state.videos.map((v,i) =>
-    `<div class="row"><img src="${thumb(esc(v.id))}" alt=""><div><b>${esc(v.name)}</b><br>${esc(CATS.find(c=>c.id===v.cat)?.name||"")}</div><button data-i="${i}">Remove</button></div>`
-  ).join("") || "<p style='font:15px system-ui'>No videos yet.</p>";
+    `<div class="row"><img src="${thumb(esc(v.id))}" alt=""><div><b>${esc(v.name)}</b><br><small>${esc(CATS.find(c=>c.id===v.cat)?.name||"")}${v.channel ? " · " + esc(v.channel) : ""}</small></div><button data-i="${i}">Remove</button></div>`
+  ).join("") || "<p>No videos yet.</p>";
   $("backup").value = JSON.stringify(state.videos);
 }
 $("add").onclick = () => {
   const id = videoId($("url").value);
   if (!id) { $("msg").textContent = "That doesn't look like a YouTube link."; return; }
-  if (state.videos.some(v => v.id === id)) { $("msg").textContent = "Already added."; return; }
-  state.videos.push({id, cat:$("cat").value, name:$("name").value.trim() || "Video"});
-  save(); $("url").value = ""; $("name").value = ""; $("msg").textContent = ""; renderParent();
+  if (!addVideo({id, cat:$("cat").value, name:$("name").value.trim() || "Video"})) { $("msg").textContent = "Already added."; return; }
+  $("url").value = ""; $("name").value = ""; $("msg").textContent = "";
 };
 $("plist").onclick = e => {
   const i = e.target.dataset.i; if (i === undefined) return;
   state.videos.splice(+i, 1); save(); renderParent();
 };
 $("limit").onchange = () => { state.limit = Math.max(0, +$("limit").value || 0); save(); };
+$("apiKey").onchange = () => { state.apiKey = $("apiKey").value.trim(); save(); };
 $("restore").onclick = () => {
   try {
     const list = JSON.parse($("backup").value);
     if (!Array.isArray(list)) throw 0;
     state.videos = list.filter(v => v && videoId(String(v.id)) && CATS.some(c => c.id === v.cat))
-                       .map(v => ({id:videoId(String(v.id)), cat:v.cat, name:String(v.name||"Video")}));
+      .map(v => ({id:videoId(String(v.id)), cat:v.cat, name:String(v.name||"Video"),
+                  channel:v.channel ? String(v.channel) : "", channelId:v.channelId ? String(v.channelId) : ""}));
     save(); renderParent(); $("msg").textContent = "";
   } catch(e) { $("msg").textContent = "That backup text couldn't be read."; }
 };
 $("unlockDone").onclick = () => {
   $("parent").classList.add("hidden"); $("done").classList.add("hidden");
-  sessionStart = null;                  // a fresh screen-time session
+  sessionStart = null;
   if (currentCat) openCat(currentCat); else show("home");
+};
+
+// ---------- H. FIND VIDEOS (YouTube Data API) ----------
+// Quick-search buttons change with the category you pick
+function renderChips(){
+  const c = CATS.find(c => c.id === $("sugCat").value);
+  $("chips").innerHTML = c.q.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join("");
+}
+$("sugCat").onchange = renderChips;
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { $("q").value = b.dataset.q; search(); } };
+$("searchBtn").onclick = search;
+$("q").onkeydown = e => { if (e.key === "Enter") search(); };
+
+let lastResults = [];
+async function search(){
+  const q = $("q").value.trim();
+  if (!state.apiKey) { $("sugMsg").textContent = "Add your YouTube search key first (see the box below)."; $("keyBox").open = true; return; }
+  if (!q) { $("sugMsg").textContent = "Type something to search for, or tap a suggestion."; return; }
+  $("sugMsg").textContent = "Searching…"; $("results").innerHTML = "";
+  // "Only my channels": one small search inside each channel you've already trusted (up to 5)
+  const channels = $("mine").checked ? [...new Set(state.videos.map(v => v.channelId).filter(Boolean))].slice(0,5) : [""];
+  if (!channels.length) { $("sugMsg").textContent = "No trusted channels yet — add a few videos from search first."; return; }
+  try {
+    const lists = await Promise.all(channels.map(async ch => {
+      const p = new URLSearchParams({part:"snippet", type:"video", safeSearch:"strict", videoEmbeddable:"true",
+        maxResults: ch ? "6" : "15", q, key: state.apiKey});
+      if (ch) p.set("channelId", ch);
+      const r = await fetch("https://www.googleapis.com/youtube/v3/search?" + p);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error?.message || "Search failed");
+      return data.items || [];
+    }));
+    lastResults = lists.flat().filter(it => it.id?.videoId).map(it => ({
+      id: it.id.videoId, name: decode(it.snippet.title), channel: decode(it.snippet.channelTitle), channelId: it.snippet.channelId
+    }));
+    $("sugMsg").textContent = lastResults.length ? "" : "Nothing found — try other words.";
+    renderResults();
+  } catch(err) { $("sugMsg").textContent = "Search didn't work: " + err.message; }
+}
+function renderResults(){
+  $("results").innerHTML = lastResults.map((v,i) => {
+    const added = state.videos.some(x => x.id === v.id);
+    return `<div class="row"><img src="${thumb(esc(v.id))}" alt=""><div><b>${esc(v.name)}</b><br><small>${esc(v.channel)}</small></div>
+      <a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">Watch</a>
+      <button class="add" data-r="${i}" ${added ? "disabled" : ""}>${added ? "Added ✓" : "Add"}</button></div>`;
+  }).join("");
+}
+$("results").onclick = e => {
+  const i = e.target.dataset.r; if (i === undefined) return;
+  addVideo({...lastResults[+i], cat:$("sugCat").value});
+  renderResults();
 };
 }
 </script>
